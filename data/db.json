@@ -1,0 +1,13 @@
+{
+  "admin": {
+    "name": "Quiet Hiring Admin",
+    "email": "admin@quithiring.com",
+    "passwordHash": "$2a$10$edrXmT7BwE5oQBFCflnJhO8N0R3WVsMOilR07P47mb0j.bmtG6cZG"
+  },
+  "settings": {
+    "marqueeEnabled": true,
+    "marqueeText": "100% Free Candidate Job Assistance • Zero Placement Fee • Join Our Official WhatsApp Channel for Daily Job Updates!",
+    "modalImageUrl": ""
+  },
+  "enquiries": []
+}
