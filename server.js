@@ -16,7 +16,7 @@ const MONGO_URI =
   "mongodb+srv://aayuptechnologies_db_user:t9a4mbgdpwlGUIzP@cluster0.xkwgx1b.mongodb.net/QuietHiring?appName=Cluster0";
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 // Ensure uploads directory exists
 const uploadsDir = path.join(__dirname, "uploads");
@@ -38,6 +38,8 @@ const settingSchema = new mongoose.Schema({
       "100% Free Candidate Job Assistance • Zero Placement Fee • Join Our Official WhatsApp Channel for Daily Job Updates!",
   },
   modalImageUrl: { type: String, default: "" },
+  modalMode: { type: String, default: "form" },
+  modalAspect: { type: String, default: "horizontal" },
 });
 
 const enquirySchema = new mongoose.Schema(
@@ -79,15 +81,11 @@ mongoose
     console.error("MongoDB connection error:", err.message);
   });
 
-// Multer setup for modal image uploads
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadsDir),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `modal-${Date.now()}${ext}`);
-  },
+// Multer memory storage for Base64 image uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
-const upload = multer({ storage });
 
 // Auth Middleware
 function authMiddleware(req, res, next) {
@@ -206,12 +204,14 @@ app.delete("/api/enquiries/:id", authMiddleware, async (req, res) => {
 });
 
 app.put("/api/settings", authMiddleware, async (req, res) => {
-  const { marqueeEnabled, marqueeText, modalImageUrl } = req.body;
+  const { marqueeEnabled, marqueeText, modalImageUrl, modalMode, modalAspect } = req.body;
   let setting = await Setting.findOne();
   if (!setting) setting = new Setting();
   if (typeof marqueeEnabled === "boolean") setting.marqueeEnabled = marqueeEnabled;
   if (typeof marqueeText === "string") setting.marqueeText = marqueeText;
   if (typeof modalImageUrl === "string") setting.modalImageUrl = modalImageUrl;
+  if (modalMode === "form" || modalMode === "banner") setting.modalMode = modalMode;
+  if (modalAspect === "horizontal" || modalAspect === "vertical") setting.modalAspect = modalAspect;
   await setting.save();
   res.json(setting);
 });
@@ -224,7 +224,8 @@ app.post(
     if (!req.file) {
       return res.status(400).json({ error: "No image file uploaded" });
     }
-    const imageUrl = `http://localhost:${PORT}/uploads/${req.file.filename}`;
+    const base64 = req.file.buffer.toString("base64");
+    const imageUrl = `data:${req.file.mimetype};base64,${base64}`;
     let setting = await Setting.findOne();
     if (!setting) setting = new Setting();
     setting.modalImageUrl = imageUrl;
