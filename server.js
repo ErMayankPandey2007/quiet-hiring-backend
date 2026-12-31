@@ -51,6 +51,12 @@ const settingSchema = new mongoose.Schema({
   modalImageUrl: { type: String, default: "" },
   modalMode: { type: String, default: "form" },
   modalAspect: { type: String, default: "horizontal" },
+  modalBadge: { type: String, default: "100% Free Job Assistance" },
+  modalTitle: { type: String, default: "Looking for Your Next Job?" },
+  modalSubtitle: {
+    type: String,
+    default: "Quick enquiry bhejein ya hamara WhatsApp Channel join karein — ₹0 Placement Fee.",
+  },
 });
 
 const enquirySchema = new mongoose.Schema(
@@ -215,7 +221,16 @@ app.delete("/api/enquiries/:id", authMiddleware, async (req, res) => {
 });
 
 app.put("/api/settings", authMiddleware, async (req, res) => {
-  const { marqueeEnabled, marqueeText, modalImageUrl, modalMode, modalAspect } = req.body;
+  const {
+    marqueeEnabled,
+    marqueeText,
+    modalImageUrl,
+    modalMode,
+    modalAspect,
+    modalBadge,
+    modalTitle,
+    modalSubtitle,
+  } = req.body;
   let setting = await Setting.findOne();
   if (!setting) setting = new Setting();
   if (typeof marqueeEnabled === "boolean") setting.marqueeEnabled = marqueeEnabled;
@@ -223,6 +238,9 @@ app.put("/api/settings", authMiddleware, async (req, res) => {
   if (typeof modalImageUrl === "string") setting.modalImageUrl = modalImageUrl;
   if (modalMode === "form" || modalMode === "banner") setting.modalMode = modalMode;
   if (modalAspect === "horizontal" || modalAspect === "vertical") setting.modalAspect = modalAspect;
+  if (typeof modalBadge === "string") setting.modalBadge = modalBadge;
+  if (typeof modalTitle === "string") setting.modalTitle = modalTitle;
+  if (typeof modalSubtitle === "string") setting.modalSubtitle = modalSubtitle;
   await setting.save();
   res.json(setting);
 });
